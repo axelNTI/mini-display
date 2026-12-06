@@ -356,7 +356,20 @@ export default function Spotify() {
           </div>
         </>
       ) : (
-        <p className="text-center text-white/70">Nothing is playing on Spotify</p>
+        <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+          <div
+            aria-hidden="true"
+            className="transparent flex h-20 w-20 items-center justify-center rounded-full text-4xl text-green-400"
+          >
+            ♫
+          </div>
+          <div>
+            <p className="text-xl font-semibold">Nothing playing right now</p>
+            <p className="mx-auto mt-2 max-w-56 text-sm leading-6 text-white/65">
+              Start playing something on Spotify and it will show up here.
+            </p>
+          </div>
+        </div>
       )}
       {error && (
         <p
