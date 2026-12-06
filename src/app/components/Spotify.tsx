@@ -59,6 +59,18 @@ export default function Spotify() {
     [refreshTokens, reauthorize],
   );
 
+  const resetRepeatedTrackProgress = useCallback(() => {
+    const currentState = playbackRef.current.playerState;
+    if (!currentState?.item || !currentState.is_playing || currentState.repeat_state !== "track") return;
+
+    const now = Date.now();
+    const restartedState = { ...currentState, progress_ms: 0 };
+    playbackRef.current = { playerState: restartedState, progress: 0, syncedAt: now };
+    setPlayerState(restartedState);
+    setProgress(0);
+    setSyncedAt(now);
+  }, []);
+
   useEffect(() => {
     if (!tokens) return;
 
@@ -92,8 +104,14 @@ export default function Spotify() {
                 previous.playerState.item.id === null &&
                 data.item.name === previous.playerState.item.name &&
                 data.item.duration_ms === previous.playerState.item.duration_ms));
+          const repeatedTrack =
+            data.item &&
+            sameTrack &&
+            data.repeat_state === "track" &&
+            previous.progress >= data.item.duration_ms - 5000 &&
+            data.progress_ms < previous.progress - 3000;
           const currentProgress =
-            sameTrack && data.is_playing && previous.playerState?.is_playing
+            sameTrack && !repeatedTrack && data.is_playing && previous.playerState?.is_playing
               ? Math.max(data.progress_ms, previous.progress)
               : data.progress_ms;
           const currentState = currentProgress === data.progress_ms ? data : { ...data, progress_ms: currentProgress };
@@ -107,14 +125,30 @@ export default function Spotify() {
             const remaining = data.item.duration_ms - currentProgress;
             if (endTimeout) clearTimeout(endTimeout);
             if (remaining <= 0) {
-              if (endCheckRetries < 8) {
+              if (data.repeat_state === "track") {
+                resetRepeatedTrackProgress();
+                endCheckRetries = 0;
+                endTimeout = setTimeout(() => void updatePlayer(true), 250);
+              } else if (endCheckRetries < 8) {
                 endCheckRetries += 1;
                 endTimeout = setTimeout(() => void updatePlayer(true), 500);
               }
             } else {
               endCheckRetries = 0;
-              const delay = remaining > 6000 ? remaining - 5000 : 1000;
-              endTimeout = setTimeout(() => void updatePlayer(true), delay);
+              const delay =
+                data.repeat_state === "track"
+                  ? remaining > 2500
+                    ? remaining - 2500
+                    : remaining > 1000
+                      ? 500
+                      : remaining
+                  : remaining > 6000
+                    ? remaining - 5000
+                    : 1000;
+              endTimeout = setTimeout(() => {
+                if (data.repeat_state === "track" && remaining <= 1000) resetRepeatedTrackProgress();
+                void updatePlayer(true);
+              }, delay);
             }
           }
         }
@@ -138,7 +172,7 @@ export default function Spotify() {
       clearInterval(interval);
       if (endTimeout) clearTimeout(endTimeout);
     };
-  }, [tokens, spotifyRequest]);
+  }, [tokens, spotifyRequest, resetRepeatedTrackProgress]);
 
   useEffect(() => {
     if (!playerState?.is_playing || seeking) return;
