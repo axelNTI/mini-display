@@ -263,7 +263,7 @@ export default function Weather() {
               Feels like {formatTemperature(weather.current.apparentTemperature)}
             </p>
             <p className="mt-2 text-sm font-medium text-white/75">
-              {weather.currentHourPrecipitation?.probability ?? "—"}% chance ·{" "}
+              {weather.currentHourPrecipitation?.probability ?? "—"}% rain ·{" "}
               {weather.currentHourPrecipitation?.amount == null
                 ? "—"
                 : `${weather.currentHourPrecipitation.amount.toFixed(1)} mm`}
