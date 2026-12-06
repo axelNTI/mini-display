@@ -13,6 +13,7 @@ interface WeatherApiResponse {
     temperature_2m: number[];
     weather_code: number[];
     precipitation_probability: (number | null)[];
+    precipitation?: (number | null)[];
   };
   daily: {
     temperature_2m_max: number[];
@@ -25,6 +26,7 @@ interface WeatherHour {
   temperature: number;
   weatherCode: number;
   precipitationProbability: number | null;
+  precipitation: number | null;
 }
 
 interface WeatherData {
@@ -33,13 +35,17 @@ interface WeatherData {
     apparentTemperature: number;
     weatherCode: number;
   };
+  currentHourPrecipitation: {
+    probability: number | null;
+    amount: number | null;
+  };
   nextHours: WeatherHour[];
   high: number;
   low: number;
 }
 
 const weatherUrl =
-  "https://api.open-meteo.com/v1/forecast?latitude=59.8586&longitude=17.6386&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FStockholm&forecast_days=2";
+  "https://api.open-meteo.com/v1/forecast?latitude=59.8586&longitude=17.6386&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,weather_code,precipitation_probability,precipitation&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FStockholm&forecast_days=2";
 const smhiUrl = "https://www.smhi.se/vader/prognoser-och-varningar/vaderprognos/q/Uppsala/2666199";
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
@@ -67,6 +73,7 @@ const isWeatherApiResponse = (value: unknown): value is WeatherApiResponse => {
     isNumberArray(value.hourly.temperature_2m) &&
     isNumberArray(value.hourly.weather_code) &&
     isProbabilityArray(value.hourly.precipitation_probability) &&
+    (value.hourly.precipitation === undefined || isProbabilityArray(value.hourly.precipitation)) &&
     isNumberArray(value.daily.temperature_2m_max) &&
     isNumberArray(value.daily.temperature_2m_min)
   );
@@ -89,17 +96,23 @@ const getWeatherDescription = (code: number) => {
 
 const toWeatherData = (response: WeatherApiResponse): WeatherData => {
   const firstFutureHour = response.hourly.time.findIndex((time) => time > response.current.time);
-  const nextHours = [firstFutureHour, firstFutureHour + 1].map((index) => {
+  const currentHourIndex = firstFutureHour - 1;
+  const currentHourProbability = response.hourly.precipitation_probability[currentHourIndex] ?? null;
+  const currentHourAmount = response.hourly.precipitation?.[currentHourIndex] ?? null;
+  const nextHours = ([1, 2, 3] as const).map((hoursAhead) => {
+    const index = firstFutureHour + hoursAhead - 1;
     const time = response.hourly.time[index];
     const temperature = response.hourly.temperature_2m[index];
     const weatherCode = response.hourly.weather_code[index];
     const precipitationProbability = response.hourly.precipitation_probability[index];
+    const precipitation = response.hourly.precipitation?.[index] ?? null;
 
     if (
       firstFutureHour < 0 ||
       typeof time !== "string" ||
       typeof temperature !== "number" ||
       typeof weatherCode !== "number" ||
+      typeof precipitation !== "number" ||
       (typeof precipitationProbability !== "number" && precipitationProbability !== null)
     ) {
       throw new Error("Hourly weather forecast is incomplete");
@@ -110,6 +123,7 @@ const toWeatherData = (response: WeatherApiResponse): WeatherData => {
       temperature,
       weatherCode,
       precipitationProbability,
+      precipitation,
     };
   });
   const high = response.daily.temperature_2m_max[0];
@@ -124,6 +138,10 @@ const toWeatherData = (response: WeatherApiResponse): WeatherData => {
       temperature: response.current.temperature_2m,
       apparentTemperature: response.current.apparent_temperature,
       weatherCode: response.current.weather_code,
+    },
+    currentHourPrecipitation: {
+      probability: currentHourProbability,
+      amount: currentHourAmount,
     },
     nextHours,
     high,
@@ -244,14 +262,15 @@ export default function Weather() {
             <p className="mt-1 text-base font-medium text-white/85">
               Feels like {formatTemperature(weather.current.apparentTemperature)}
             </p>
+            <p className="mt-2 text-sm font-medium text-white/75">
+              {weather.currentHourPrecipitation?.probability ?? "—"}% chance ·{" "}
+              {weather.currentHourPrecipitation?.amount == null
+                ? "—"
+                : `${weather.currentHourPrecipitation.amount.toFixed(1)} mm`}
+            </p>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-lg bg-white/10 p-3">
-              <p className="text-sm font-semibold uppercase tracking-wider text-white/85">Now</p>
-              <p className="mt-1 text-2xl">{getWeatherDescription(weather.current.weatherCode).icon}</p>
-              <p className="text-xl tabular-nums">{formatTemperature(weather.current.temperature)}</p>
-            </div>
             {weather.nextHours.map((hour) => (
               <div
                 key={hour.time}
@@ -263,6 +282,9 @@ export default function Weather() {
                 {hour.precipitationProbability !== null && (
                   <p className="text-sm font-medium text-white/85">{hour.precipitationProbability}% rain</p>
                 )}
+                <p className="text-sm font-medium text-white/85">
+                  {hour.precipitation === null ? "—" : `${hour.precipitation.toFixed(1)} mm`}
+                </p>
               </div>
             ))}
           </div>
