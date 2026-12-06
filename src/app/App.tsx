@@ -83,7 +83,7 @@ export default () => {
   }, [active, imagesState[0]]);
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-black">
+    <div className="relative h-screen w-screen select-none overflow-hidden bg-black">
       <div
         className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
           active === 0 ? "opacity-100" : "opacity-0"
