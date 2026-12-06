@@ -98,7 +98,7 @@ export default () => {
         style={{ backgroundImage: `url(${imagesState[1]})` }}
       />
 
-      <div className="relative z-10 grid h-full w-full grid-cols-3 grid-rows-1 gap-4 p-4">
+      <div className="relative z-10 grid h-full w-full grid-cols-3 grid-rows-1 gap-4 p-4 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
         <Weather />
         <Clock />
         <Spotify />

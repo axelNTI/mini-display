@@ -17,13 +17,13 @@ export default () => {
   }, []);
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center transparent rd-4">
+    <div className="w-full h-full flex flex-col items-center justify-center transparent rd-4 text-white">
       <p
         className="
         font-mono
         text-[9rem]
         leading-none
-        font-300
+        font-semibold
         tracking-[-0.06em]
         tabular-nums
         select-none
@@ -37,7 +37,7 @@ export default () => {
         })}
       </p>
 
-      <p className="mt-6 text-3xl opacity-50 tracking-widest uppercase select-none">
+      <p className="mt-6 text-4xl font-medium tracking-widest uppercase select-none">
         {time.toLocaleDateString("sv-SE", {
           weekday: "long",
           day: "numeric",

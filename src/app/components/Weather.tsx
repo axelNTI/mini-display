@@ -211,7 +211,7 @@ export default function Weather() {
           type="button"
           aria-label="Open Uppsala forecast on SMHI"
           onClick={() => void openSmhi()}
-          className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/75 shadow-sm backdrop-blur transition hover:border-white/30 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-semibold text-white shadow-sm backdrop-blur transition hover:border-white/30 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <span>SMHI forecast</span>
           <svg
@@ -234,21 +234,21 @@ export default function Weather() {
       {weather ? (
         <>
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
-            <p className="text-[7rem] font-light leading-none tabular-nums">
+            <p className="text-[7rem] font-semibold leading-none tabular-nums">
               {formatTemperature(weather.current.temperature)}
             </p>
             <p className="mt-3 text-xl text-white/80">
               {getWeatherDescription(weather.current.weatherCode).icon}{" "}
               {getWeatherDescription(weather.current.weatherCode).label}
             </p>
-            <p className="mt-1 text-sm text-white/60">
+            <p className="mt-1 text-base font-medium text-white/85">
               Feels like {formatTemperature(weather.current.apparentTemperature)}
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-lg bg-white/10 p-3">
-              <p className="text-xs uppercase tracking-wider text-white/60">Now</p>
+              <p className="text-sm font-semibold uppercase tracking-wider text-white/85">Now</p>
               <p className="mt-1 text-2xl">{getWeatherDescription(weather.current.weatherCode).icon}</p>
               <p className="text-xl tabular-nums">{formatTemperature(weather.current.temperature)}</p>
             </div>
@@ -257,17 +257,17 @@ export default function Weather() {
                 key={hour.time}
                 className="rounded-lg bg-white/10 p-3"
               >
-                <p className="text-xs tabular-nums text-white/60">{hour.time}</p>
+                <p className="text-sm font-medium tabular-nums text-white/85">{hour.time}</p>
                 <p className="mt-1 text-2xl">{getWeatherDescription(hour.weatherCode).icon}</p>
                 <p className="text-xl tabular-nums">{formatTemperature(hour.temperature)}</p>
                 {hour.precipitationProbability !== null && (
-                  <p className="text-xs text-white/60">{hour.precipitationProbability}% rain</p>
+                  <p className="text-sm font-medium text-white/85">{hour.precipitationProbability}% rain</p>
                 )}
               </div>
             ))}
           </div>
 
-          <p className="text-center text-sm text-white/70">
+          <p className="text-center text-base font-medium text-white/90">
             H {formatTemperature(weather.high)} · L {formatTemperature(weather.low)}
           </p>
         </>
@@ -277,11 +277,11 @@ export default function Weather() {
         </p>
       )}
 
-      {weather && error && <p className="text-center text-xs text-amber-200">Update failed: {error}</p>}
+      {weather && error && <p className="text-center text-sm font-medium text-amber-200">Update failed: {error}</p>}
       {linkError && (
         <p
           role="alert"
-          className="text-center text-xs text-red-300"
+          className="text-center text-sm font-medium text-red-200"
         >
           {linkError}
         </p>

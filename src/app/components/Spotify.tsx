@@ -282,7 +282,7 @@ export default function Spotify() {
           </div>
           <div className="min-w-0 text-center">
             <p className="truncate text-2xl font-semibold">{playerState.item.name}</p>
-            <p className="mt-1 truncate text-base text-white/70">
+            <p className="mt-1 truncate text-lg font-medium text-white/85">
               {playerState.item.artists.map((artist) => artist.name).join(", ")}
             </p>
           </div>
@@ -305,7 +305,7 @@ export default function Spotify() {
                 }}
                 className="h-1 w-full cursor-pointer accent-green-400"
               />
-              <div className="flex justify-between text-xs text-white/60">
+              <div className="flex justify-between text-sm font-medium text-white/85">
                 <span>{formatTime(displayedProgress)}</span>
                 <span>{formatTime(duration)}</span>
               </div>
@@ -399,7 +399,7 @@ export default function Spotify() {
           </div>
           <div>
             <p className="text-xl font-semibold">Nothing playing right now</p>
-            <p className="mx-auto mt-2 max-w-56 text-sm leading-6 text-white/65">
+            <p className="mx-auto mt-2 max-w-56 text-base font-medium leading-6 text-white/85">
               Start playing something on Spotify and it will show up here.
             </p>
           </div>
@@ -408,7 +408,7 @@ export default function Spotify() {
       {error && (
         <p
           role="alert"
-          className="text-center text-sm text-red-300"
+          className="text-center text-sm font-medium text-red-200"
         >
           {error}
         </p>
