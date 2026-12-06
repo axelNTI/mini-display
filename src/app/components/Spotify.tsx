@@ -350,9 +350,24 @@ export default function Spotify() {
                     is_playing: isPlaying,
                   }));
                 }}
-                className="transparent flex h-12 w-12 items-center justify-center rounded-full text-xl transition hover:scale-105 disabled:opacity-50"
+                className="transparent flex h-14 w-14 items-center justify-center rounded-full text-2xl shadow-lg transition duration-200 hover:scale-105 hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-400"
               >
-                {playerState.is_playing ? "Ⅱ" : "▶"}
+                {playerState.is_playing ? (
+                  <span
+                    aria-hidden="true"
+                    className="flex items-center gap-1"
+                  >
+                    <span className="h-5 w-1.5 rounded-sm bg-current" />
+                    <span className="h-5 w-1.5 rounded-sm bg-current" />
+                  </span>
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="translate-x-0.5"
+                  >
+                    ▶
+                  </span>
+                )}
               </button>
               <button
                 type="button"
