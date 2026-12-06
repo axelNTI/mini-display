@@ -1,9 +1,51 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { connectSpotify, refreshSpotifySession, restoreSpotifySession, type SpotifyTokens } from "../utils/spotify";
 
 export default function useSpotifySession() {
   const [tokens, setTokens] = useState<SpotifyTokens | null>(null);
+  const refreshInFlight = useRef<Promise<SpotifyTokens> | null>(null);
+  const reauthorizationInFlight = useRef<Promise<SpotifyTokens> | null>(null);
+  const tokensRef = useRef(tokens);
+  tokensRef.current = tokens;
+
+  const refreshSession = useCallback(async (refreshToken: string) => {
+    let request = refreshInFlight.current;
+    if (!request) {
+      request = refreshSpotifySession(refreshToken);
+      refreshInFlight.current = request;
+    }
+
+    try {
+      const refreshedTokens = await request;
+      setTokens(refreshedTokens);
+      return refreshedTokens;
+    } finally {
+      if (refreshInFlight.current === request) refreshInFlight.current = null;
+    }
+  }, []);
+
+  const refreshTokens = useCallback(async () => {
+    const refreshToken = tokensRef.current?.refresh_token;
+    if (!refreshToken) throw new Error("Spotify session is not available");
+    return refreshSession(refreshToken);
+  }, [refreshSession]);
+
+  const reauthorize = useCallback(async () => {
+    let request = reauthorizationInFlight.current;
+    if (!request) {
+      request = connectSpotify();
+      reauthorizationInFlight.current = request;
+    }
+
+    try {
+      const connectedTokens = await request;
+      setTokens(connectedTokens);
+      return connectedTokens;
+    } finally {
+      if (reauthorizationInFlight.current === request) reauthorizationInFlight.current = null;
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -37,7 +79,7 @@ export default function useSpotifySession() {
     let cancelled = false;
     const refresh = async () => {
       try {
-        const refreshedTokens = await refreshSpotifySession(tokens.refresh_token);
+        const refreshedTokens = await refreshSession(tokens.refresh_token);
         if (!cancelled) setTokens(refreshedTokens);
       } catch (error) {
         if (!cancelled) {
@@ -54,7 +96,7 @@ export default function useSpotifySession() {
       cancelled = true;
       clearTimeout(timeout);
     };
-  }, [tokens]);
+  }, [tokens, refreshSession]);
 
-  return { tokens };
+  return { tokens, refreshTokens, reauthorize };
 }

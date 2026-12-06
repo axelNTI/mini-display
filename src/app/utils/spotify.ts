@@ -140,7 +140,7 @@ export function createAuthorizationUrl(state: string, challenge: string): string
     code_challenge_method: "S256",
     code_challenge: challenge,
     state,
-    scope: "user-read-currently-playing user-read-playback-state",
+    scope: "user-read-currently-playing user-read-playback-state user-modify-playback-state",
   });
 
   return `https://accounts.spotify.com/authorize?${params}`;
