@@ -38,7 +38,7 @@ export default () => {
       </p>
 
       <p className="mt-6 text-4xl font-medium tracking-widest uppercase select-none">
-        {time.toLocaleDateString("sv-SE", {
+        {time.toLocaleDateString("en-GB", {
           weekday: "long",
           day: "numeric",
           month: "long",
