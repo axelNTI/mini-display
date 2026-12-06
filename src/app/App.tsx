@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
 import Clock from "@/app/components/Clock";
-import Discord from "@/app/components/Discord";
 import Spotify from "@/app/components/Spotify";
+import Weather from "@/app/components/Weather";
 
 import image1 from "@/app/images/image1.jpeg";
 import image2 from "@/app/images/image2.jpeg";
@@ -99,7 +99,7 @@ export default () => {
       />
 
       <div className="relative z-10 grid h-full w-full grid-cols-3 grid-rows-1 gap-4 p-4">
-        <Discord />
+        <Weather />
         <Clock />
         <Spotify />
       </div>
