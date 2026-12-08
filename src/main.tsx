@@ -10,7 +10,7 @@ import "virtual:uno.css";
 const setupWindow = async () => {
   const monitors = await availableMonitors();
 
-  await getCurrentWindow().setFullscreenOnMonitor(monitors[2].position);
+  await getCurrentWindow().setFullscreenOnMonitor(monitors[1].position);
 };
 
 setupWindow();
