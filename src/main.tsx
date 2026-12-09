@@ -10,7 +10,13 @@ import "virtual:uno.css";
 const setupWindow = async () => {
   const monitors = await availableMonitors();
 
-  await getCurrentWindow().setFullscreenOnMonitor(monitors[1].position);
+  const targetMonitor = monitors.find((monitor) => monitor.size.width === 2560 && monitor.size.height === 720);
+
+  if (!targetMonitor) {
+    throw new Error("Monitor with resolution 2560x720 is not available.");
+  }
+
+  await getCurrentWindow().setFullscreenOnMonitor(targetMonitor.position);
 };
 
 setupWindow();
