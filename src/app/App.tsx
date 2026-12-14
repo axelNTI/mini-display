@@ -4,21 +4,28 @@ import Clock from "@/app/components/Clock";
 import Spotify from "@/app/components/Spotify";
 import Weather from "@/app/components/Weather";
 
-import image1 from "@/app/images/image1.jpeg";
-import image2 from "@/app/images/image2.jpeg";
-import image3 from "@/app/images/image3.jpeg";
-import image4 from "@/app/images/image4.jpeg";
-import image5 from "@/app/images/image5.jpeg";
-import image6 from "@/app/images/image6.jpeg";
-import image7 from "@/app/images/image7.jpeg";
-import image8 from "@/app/images/image8.png";
-import image9 from "@/app/images/image9.jpeg";
-import image10 from "@/app/images/image10.jpeg";
-import image11 from "@/app/images/image11.jpeg";
-import image12 from "@/app/images/image12.jpeg";
-import image13 from "@/app/images/image13.jpeg";
-import image14 from "@/app/images/image14.jpeg";
-import image15 from "@/app/images/image15.jpeg";
+import image1 from "@/app/images/gp 25.jpg";
+import image2 from "@/app/images/image1.jpeg";
+import image3 from "@/app/images/image2.jpeg";
+import image4 from "@/app/images/image3.jpeg";
+import image5 from "@/app/images/image4.jpeg";
+import image6 from "@/app/images/image5.jpeg";
+import image7 from "@/app/images/image6.jpeg";
+import image8 from "@/app/images/image7.jpeg";
+import image9 from "@/app/images/image8.png";
+import image10 from "@/app/images/image9.jpeg";
+import image11 from "@/app/images/image10.jpeg";
+import image12 from "@/app/images/image11.jpeg";
+import image13 from "@/app/images/image12.jpeg";
+import image14 from "@/app/images/image13.jpeg";
+import image15 from "@/app/images/image14.jpeg";
+import image16 from "@/app/images/image15.jpeg";
+import image17 from "@/app/images/screenshot0030.png";
+import image18 from "@/app/images/screenshot0058.png";
+import image19 from "@/app/images/screenshot0058cr.png";
+import image20 from "@/app/images/screenshot0095.png";
+import image21 from "@/app/images/screenshot0103.png";
+import image22 from "@/app/images/screenshot0255.png";
 
 const images = [
   image1,
@@ -36,6 +43,13 @@ const images = [
   image13,
   image14,
   image15,
+  image16,
+  image17,
+  image18,
+  image19,
+  image20,
+  image21,
+  image22,
 ];
 
 const randomImage = (current?: string): string => {
